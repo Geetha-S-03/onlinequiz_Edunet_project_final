@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Quiz – Login</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .auth-wrap {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .auth-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      background: linear-gradient(135deg, #eaf4fb 0%, #dbeef8 100%);
+    }
+    .auth-card {
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 12px 40px rgba(26,60,110,0.15);
+      padding: 2.8rem 2.4rem;
+      width: 100%;
+      max-width: 420px;
+      animation: fadeUp 0.4s ease both;
+    }
+    .auth-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-bottom: 1.8rem;
+    }
+    .auth-logo .logo-icon {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .auth-logo .logo-text {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.01em;
+    }
+    .auth-logo .logo-text span { color: var(--accent); }
+    .auth-title {
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 0.4rem;
+    }
+    .auth-sub {
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+    .input-icon-wrap {
+      position: relative;
+    }
+    .input-icon-wrap .icon {
+      position: absolute;
+      left: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem;
+      pointer-events: none;
+    }
+    .input-icon-wrap input {
+      padding-left: 2.5rem;
+    }
+    .show-pw {
+      position: absolute;
+      right: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      color: var(--muted);
+      padding: 0;
+    }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin: 1.4rem 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--accent-light);
+    }
+    .switch-link {
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 1.2rem;
+    }
+    .switch-link a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .switch-link a:hover { text-decoration: underline; }
+    .error-msg {
+      background: #fdedec;
+      color: #a93226;
+      border-radius: 8px;
+      padding: 0.65rem 1rem;
+      font-size: 0.88rem;
+      font-weight: 500;
+      margin-bottom: 1rem;
+      display: none;
+      border-left: 3px solid var(--danger);
+    }
+    .forgot {
+      text-align: right;
+      font-size: 0.82rem;
+      margin-top: -0.6rem;
+      margin-bottom: 1.2rem;
+    }
+    .forgot a { color: var(--accent); text-decoration: none; }
+    .forgot a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body class="auth-wrap">
+
+<div class="auth-main">
+  <div class="auth-card">
+
+    <!-- Logo -->
+    <div class="auth-logo">
+      <div class="logo-icon">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <path d="M7 10h14M7 14h9M7 18h11" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="logo-text">Online<span>Quiz</span></div>
+    </div>
+
+    <h2 class="auth-title">Welcome back 👋</h2>
+    <p class="auth-sub">Sign in to your account to continue</p>
+
+    <!-- Error -->
+    <div class="error-msg" id="errorMsg"></div>
+
+    <!-- Email -->
+    <div class="form-group">
+      <label for="email">Email Address</label>
+      <div class="input-icon-wrap">
+        <span class="icon">✉️</span>
+        <input type="text" id="email" placeholder="you@example.com" autocomplete="email" />
+      </div>
+    </div>
+
+    <!-- Password -->
+    <div class="form-group">
+      <label for="password">Password</label>
+      <div class="input-icon-wrap">
+        <span class="icon">🔒</span>
+        <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" />
+        <button class="show-pw" id="togglePw" type="button" title="Show/hide password">👁️</button>
+      </div>
+    </div>
+
+    <div class="forgot"><a href="#">Forgot password?</a></div>
+
+    <button class="btn btn-primary" id="loginBtn">Sign In →</button>
+
+    <div class="divider">or</div>
+
+    <button class="btn btn-secondary" style="width:100%;" onclick="window.location.href='signup.html'">
+      Create New Account
+    </button>
+
+    <p class="switch-link">
+      Don't have an account? <a href="signup.html">Sign up free</a>
+    </p>
+
+  </div>
+</div>
+
+<footer style="text-align:center;padding:1rem;font-size:0.82rem;color:var(--muted);border-top:1px solid var(--accent-light);background:#fff;">
+  &copy; 2025 Online Quiz &nbsp;|&nbsp; K.S.Rangasamy College of Technology &nbsp;|&nbsp; Geetha S
+</footer>
+
+<script src="app.js"></script>
+<script>
+  // If already logged in, skip to select
+  if (Store.get("student")) window.location.href = "select.html";
+
+  const loginBtn = document.getElementById("loginBtn");
+  const errorMsg = document.getElementById("errorMsg");
+
+  function showError(msg) {
+    errorMsg.textContent = msg;
+    errorMsg.style.display = "block";
+  }
+  function hideError() { errorMsg.style.display = "none"; }
+
+  // Toggle password visibility
+  document.getElementById("togglePw").addEventListener("click", () => {
+    const inp = document.getElementById("password");
+    inp.type = inp.type === "password" ? "text" : "password";
+  });
+
+  loginBtn.addEventListener("click", () => {
+    hideError();
+    const email    = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    if (!email)    { showError("Please enter your email address."); return; }
+    if (!password) { showError("Please enter your password."); return; }
+
+    const result = Users.login(email, password);
+    if (!result.ok) { showError(result.msg); return; }
+
+    Store.set("student", {
+      name: result.user.name,
+      id: result.user.studentId,
+      email: result.user.email,
+    });
+    showToast("Welcome back, " + result.user.name + "!", "success");
+    setTimeout(() => window.location.href = "select.html", 600);
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Enter") loginBtn.click();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Quiz – Quiz</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header>
+  <a class="brand" href="index.html">
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="26" height="26" rx="7" fill="rgba(255,255,255,0.18)"/>
+      <path d="M7 9h12M7 13h8M7 17h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    Online<span>Quiz</span>
+  </a>
+  <nav id="userNav">
+    <a href="login.html">Home</a>
+    <a href="select.html">Quiz</a>
+  </nav>
+</header>
+
+<main>
+  <div class="card" style="max-width:540px;">
+
+    <!-- Quiz header row -->
+    <div class="quiz-header">
+      <div class="quiz-meta">
+        <span class="badge" id="subjectBadge">Subject</span>
+        <span class="badge" id="quizBadge">Quiz #</span>
+      </div>
+      <span class="badge timer-badge" id="timerBadge">⏱ 30s</span>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="qLabel">Question 1 of 5</span>
+        <span id="scoreLabel">Score: 0</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Question -->
+    <p class="question-text" id="questionText">Loading…</p>
+
+    <!-- Options -->
+    <ul class="options-list" id="optionsList"></ul>
+
+    <!-- Next button -->
+    <button class="btn btn-primary" id="nextBtn" disabled>
+      Next Question →
+    </button>
+
+    <!-- Feedback -->
+    <p id="feedback" style="text-align:center; font-size:0.9rem; font-weight:600; margin-top:0.9rem; min-height:1.2em;"></p>
+
+  </div>
+</main>
+
+<footer>
+  &copy; 2025 Online Quiz &nbsp;|&nbsp; K.S.Rangasamy College of Technology &nbsp;|&nbsp; Geetha S
+</footer>
+
+<script src="app.js"></script>
+<script src="quiz-data.js"></script>
+<script>
+  // ---- Guards ----
+  const student   = Store.get("student");
+  const cfg       = Store.get("quizConfig");
+  if (!student || !cfg) { window.location.href = "login.html"; }
+
+  const questions = QUIZ_DATA[cfg.subject][cfg.quizNum];
+  const TOTAL     = questions.length;
+  const TIME_PER_Q = 30;
+
+  let current   = 0;
+  let score     = 0;
+  let answered  = false;
+  let timerVal  = TIME_PER_Q;
+  let timerInterval;
+  let selectedAnswers = []; // for multi
+
+  // ---- UI refs ----
+  const subjectBadge = document.getElementById("subjectBadge");
+  const quizBadge    = document.getElementById("quizBadge");
+  const timerBadge   = document.getElementById("timerBadge");
+  const qLabel       = document.getElementById("qLabel");
+  const scoreLabel   = document.getElementById("scoreLabel");
+  const progressFill = document.getElementById("progressFill");
+  const questionText = document.getElementById("questionText");
+  const optionsList  = document.getElementById("optionsList");
+  const nextBtn      = document.getElementById("nextBtn");
+  const feedback     = document.getElementById("feedback");
+
+  subjectBadge.textContent = cfg.subject;
+  quizBadge.textContent    = `Quiz ${cfg.quizNum}`;
+
+  // ---- Timer ----
+  function startTimer() {
+    clearInterval(timerInterval);
+    timerVal = TIME_PER_Q;
+    updateTimerUI();
+    timerInterval = setInterval(() => {
+      timerVal--;
+      updateTimerUI();
+      if (timerVal <= 0) { clearInterval(timerInterval); autoSubmit(); }
+    }, 1000);
+  }
+
+  function updateTimerUI() {
+    timerBadge.textContent = `⏱ ${timerVal}s`;
+    timerBadge.className = "badge timer-badge";
+    if (timerVal <= 10) timerBadge.classList.add("danger");
+    else if (timerVal <= 20) timerBadge.classList.add("warning");
+  }
+
+  function autoSubmit() {
+    if (!answered) {
+      answered = true;
+      showAnswer(false);
+      nextBtn.disabled = false;
+    }
+  }
+
+  // ---- Render question ----
+  function renderQuestion() {
+    answered = false;
+    selectedAnswers = [];
+    feedback.textContent = "";
+    nextBtn.disabled = true;
+
+    const q = questions[current];
+    qLabel.textContent = `Question ${current + 1} of ${TOTAL}`;
+    scoreLabel.textContent = `Score: ${score}`;
+    progressFill.style.width = `${(current / TOTAL) * 100}%`;
+    questionText.textContent = q.q;
+
+    optionsList.innerHTML = "";
+    q.options.forEach(opt => {
+      const li = document.createElement("li");
+      li.className = "option-item";
+
+      const inp = document.createElement("input");
+      inp.type  = q.type === "multi" ? "checkbox" : "radio";
+      inp.name  = "option";
+      inp.value = opt;
+      inp.id    = "opt_" + opt.replace(/\s+/g,"_");
+
+      const lbl = document.createElement("label");
+      lbl.htmlFor    = inp.id;
+      lbl.textContent = opt;
+      lbl.style.cursor = "pointer";
+      lbl.style.flex = "1";
+
+      li.appendChild(inp);
+      li.appendChild(lbl);
+
+      li.addEventListener("click", () => {
+        if (answered) return;
+        if (q.type === "multi") {
+          inp.checked = !inp.checked;
+          li.classList.toggle("selected", inp.checked);
+          if (inp.checked) selectedAnswers.push(opt);
+          else selectedAnswers = selectedAnswers.filter(a => a !== opt);
+        } else {
+          document.querySelectorAll(".option-item").forEach(el => el.classList.remove("selected"));
+          li.classList.add("selected");
+          inp.checked = true;
+          selectedAnswers = [opt];
+        }
+        nextBtn.disabled = selectedAnswers.length === 0;
+      });
+
+      optionsList.appendChild(li);
+    });
+
+    startTimer();
+  }
+
+  // ---- Show answer highlights ----
+  function showAnswer(userAnswered) {
+    clearInterval(timerInterval);
+    const q = questions[current];
+    const correctArr = Array.isArray(q.answer) ? q.answer : [q.answer];
+    let correct = false;
+
+    if (userAnswered) {
+      if (q.type === "multi") {
+        correct = correctArr.length === selectedAnswers.length &&
+                  correctArr.every(a => selectedAnswers.includes(a));
+      } else {
+        correct = selectedAnswers[0] === q.answer;
+      }
+    }
+
+    if (correct) {
+      score++;
+      feedback.textContent = "✅ Correct!";
+      feedback.style.color = "var(--success)";
+    } else {
+      feedback.textContent = userAnswered
+        ? `❌ Wrong! Correct: ${correctArr.join(", ")}`
+        : `⏰ Time up! Correct: ${correctArr.join(", ")}`;
+      feedback.style.color = "var(--danger)";
+    }
+
+    // Highlight options
+    document.querySelectorAll(".option-item").forEach(li => {
+      const val = li.querySelector("input").value;
+      if (correctArr.includes(val)) li.classList.add("correct");
+      else if (selectedAnswers.includes(val)) li.classList.add("wrong");
+      li.style.pointerEvents = "none";
+    });
+
+    scoreLabel.textContent = `Score: ${score}`;
+  }
+
+  // ---- Next button ----
+  nextBtn.addEventListener("click", () => {
+    if (!answered) {
+      answered = true;
+      showAnswer(true);
+      nextBtn.textContent = current < TOTAL - 1 ? "Next Question →" : "See Results →";
+      nextBtn.disabled = false;
+      return;
+    }
+    current++;
+    if (current < TOTAL) {
+      nextBtn.textContent = "Submit Answer";
+      nextBtn.disabled = true;
+      renderQuestion();
+    } else {
+      finishQuiz();
+    }
+  });
+
+  function finishQuiz() {
+    clearInterval(timerInterval);
+    Store.set("quizResult", {
+      score,
+      total: TOTAL,
+      subject: cfg.subject,
+      quizNum: cfg.quizNum,
+      student: student.name,
+      studentId: student.id,
+      pct: Math.round((score / TOTAL) * 100),
+    });
+    window.location.href = "result.html";
+  }
+
+  // ---- Init ----
+  nextBtn.textContent = "Submit Answer";
+  renderQuestion();
+</script>
+</body>
+</html>

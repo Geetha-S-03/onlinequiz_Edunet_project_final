@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Quiz – Results</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .grade-banner {
+      display: inline-block;
+      padding: 0.3rem 1.1rem;
+      border-radius: 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    .grade-A { background:#eafaf1; color:#1e8449; }
+    .grade-B { background:#eaf4fb; color:#1a6ca8; }
+    .grade-C { background:#fef9e7; color:#b7950b; }
+    .grade-F { background:#fdedec; color:#a93226; }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.55rem 0;
+      border-bottom: 1px solid #eaf0f6;
+      font-size: 0.93rem;
+    }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-row .label { color: var(--muted); }
+    .stat-row .value { font-weight: 600; color: var(--primary); }
+  </style>
+</head>
+<body>
+
+<header>
+  <a class="brand" href="index.html">
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="26" height="26" rx="7" fill="rgba(255,255,255,0.18)"/>
+      <path d="M7 9h12M7 13h8M7 17h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    Online<span>Quiz</span>
+  </a>
+  <nav id="userNav">
+    <a href="login.html">Home</a>
+    <a href="select.html">Quiz</a>
+  </nav>
+</header>
+
+<main>
+  <div class="card" style="max-width:440px;">
+
+    <h2 class="card-title">🏆 Quiz Results</h2>
+
+    <!-- Score circle -->
+    <div class="result-score-circle">
+      <span class="score-num" id="scoreNum">0/0</span>
+      <span class="score-label" id="scorePct">0%</span>
+    </div>
+
+    <!-- Grade badge -->
+    <div style="text-align:center;">
+      <span class="grade-banner" id="gradeBanner">–</span>
+    </div>
+
+    <!-- Info -->
+    <div class="result-info">
+      <p class="result-name" id="studentName">–</p>
+      <p id="studentIdText">ID: –</p>
+    </div>
+
+    <!-- Stats -->
+    <div style="margin-bottom:1.6rem;">
+      <div class="stat-row">
+        <span class="label">Subject</span>
+        <span class="value" id="subjectVal">–</span>
+      </div>
+      <div class="stat-row">
+        <span class="label">Quiz Number</span>
+        <span class="value" id="quizNumVal">–</span>
+      </div>
+      <div class="stat-row">
+        <span class="label">Correct Answers</span>
+        <span class="value" id="correctVal">–</span>
+      </div>
+      <div class="stat-row">
+        <span class="label">Wrong Answers</span>
+        <span class="value" id="wrongVal">–</span>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="result-actions">
+      <button class="btn btn-primary" onclick="window.location.href='select.html'">
+        🔄 Try Another Quiz
+      </button>
+      <button class="btn btn-secondary" onclick="window.location.href='login.html'">
+        🏠 Back to Home
+      </button>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  &copy; 2025 Online Quiz &nbsp;|&nbsp; K.S.Rangasamy College of Technology &nbsp;|&nbsp; Geetha S
+</footer>
+
+<script src="app.js"></script>
+<script>
+  const result = Store.get("quizResult");
+  if (!result) { window.location.href = "login.html"; }
+
+  // Populate
+  document.getElementById("scoreNum").textContent  = `${result.score}/${result.total}`;
+  document.getElementById("scorePct").textContent   = `${result.pct}%`;
+  document.getElementById("studentName").textContent = result.student;
+  document.getElementById("studentIdText").textContent = `ID: ${result.studentId}`;
+  document.getElementById("subjectVal").textContent  = result.subject;
+  document.getElementById("quizNumVal").textContent  = `Quiz ${result.quizNum}`;
+  document.getElementById("correctVal").textContent  = result.score;
+  document.getElementById("wrongVal").textContent    = result.total - result.score;
+
+  // Grade
+  const pct = result.pct;
+  const banner = document.getElementById("gradeBanner");
+  if (pct >= 80)      { banner.textContent = "🌟 Grade A – Excellent!"; banner.className = "grade-banner grade-A"; }
+  else if (pct >= 60) { banner.textContent = "👍 Grade B – Good Job!";  banner.className = "grade-banner grade-B"; }
+  else if (pct >= 40) { banner.textContent = "📘 Grade C – Keep Practicing"; banner.className = "grade-banner grade-C"; }
+  else                { banner.textContent = "📖 Grade F – Need More Study"; banner.className = "grade-banner grade-F"; }
+
+  showToast(`Quiz complete! You scored ${result.score}/${result.total}`, pct >= 60 ? "success" : "");
+</script>
+</body>
+</html>
